@@ -1,1 +1,33 @@
+# **The Forgotten Account**
 
+**Section A: Case Analysis**
+
+1. **What mistake occurred in this scenario?**
+
+The company failed to disable the employee's Active Directory account after the employee was terminated. Although company equipment was collected and HR updated personnel records, the user account remained active and retained membership in security groups for several months.
+
+1. **What risks could result from leaving old accounts active?**
+
+Leaving old accounts active can create serious security risks, including:
+
+- Unauthorized access to company systems and data.
+- Increased risk of data breaches if account credentials are compromised.
+- Former employees potentially accessing sensitive information.
+- Difficulty maintaining proper security and compliance standards.
+- Unnecessary permissions remaining assigned to inactive users.
+1. **How could PowerShell help administrators identify similar issues?**
+
+PowerShell can generate regular Active Directory reports that identify inactive, disabled, or unused accounts. Administrators can use scripts to review account activity, group memberships, and account status, helping them quickly find accounts that should be disabled or removed before they become security risks.
+
+**Section B: Most Important Lesson**
+
+**What is the most important lesson that administrators should learn from this case study?**
+
+The most important lesson is that user account management should be part of every employee termination process. Organizations should regularly audit Active Directory accounts and automate reporting whenever possible to ensure inactive accounts are identified and removed promptly, reducing security risks.
+
+**Section C: Questions**
+
+**List two questions you still have about Active Directory administration.**
+
+1. How can PowerShell be used to automatically disable inactive user accounts after a specific period of time?
+2. What are the best practices for reviewing and managing security group memberships in Active Directory?
