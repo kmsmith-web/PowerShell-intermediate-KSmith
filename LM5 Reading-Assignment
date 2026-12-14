@@ -1,1 +1,36 @@
+## Section A: Key Ideas
 
+### 1. What is the difference between running commands interactively and creating a script?
+
+Running commands interactively means entering and executing commands one at a time in the PowerShell console. Creating a script involves saving a series of commands in a file so they can be run together whenever needed. Interactive commands are useful for quick tasks, while scripts are better for automating larger or recurring tasks.
+
+### 2. Why are scripts useful for repetitive administrative tasks?
+
+Scripts are useful because they automate tasks that must be performed repeatedly. Instead of manually completing the same steps every time, administrators can run a script to perform the work automatically. This saves time, improves efficiency, and ensures that tasks are performed consistently.
+
+### 3. How can scripts help reduce human error?
+
+Scripts help reduce human error by performing the same actions in the same way every time they are run. Manual data entry and repetitive tasks can lead to mistakes such as typos, missed steps, or incorrect settings. Scripts eliminate much of this risk by automating the process.
+
+### 4. What administrative tasks could benefit from scripting?
+
+Many administrative tasks can benefit from scripting, including creating user accounts, updating user information, managing security groups, generating reports, auditing Active Directory, resetting passwords, and collecting system information from multiple computers. These tasks are often repetitive and can be completed much more efficiently through automation.
+
+### 5. Why is scripting important for systems administrators?
+
+Scripting is important for systems administrators because it increases productivity, reduces manual work, and allows large-scale management of systems and users. It enables administrators to automate routine tasks, maintain consistency, improve accuracy, and efficiently manage complex IT environments.
+
+## Section B: Most Important Takeaway
+
+### Concept Chosen: Automation Through PowerShell Scripts
+
+The concept I think will be most useful in this course is automation through PowerShell scripts. This concept involves creating scripts that can perform administrative tasks automatically instead of requiring manual input each time.
+
+I selected this concept because automation can save a significant amount of time and reduce the chance of making mistakes. As organizations grow, managing users, computers, and resources manually becomes difficult and inefficient. Automation allows administrators to complete these tasks much faster and with greater accuracy.
+
+I think this concept will help with Active Directory administration because many common tasks, such as creating user accounts, updating employee information, managing group memberships, and generating reports, can be automated through PowerShell scripts. This will make Active Directory management more efficient, consistent, and secure.
+
+## Section C: Questions
+
+1. How can PowerShell scripts be scheduled to run automatically at specific times without administrator intervention?  PowerShell scripts can be scheduled to run automatically at specific times by using **Windows Task Scheduler**. Task Scheduler allows administrators to create a task that launches a PowerShell script on a defined schedule, such as daily, weekly, monthly, or at system startup. The task can be configured to run whether a user is logged in or not, allowing the script to execute without administrator intervention. This makes it useful for automating routine tasks such as creating reports, backing up files, managing user accounts, or performing system maintenance. To schedule a script, the administrator creates a new task in Task Scheduler, selects a trigger that determines when the script will run, and specifies **powershell.exe** as the program to start. The script file path is then added as an argument. Once configured, Windows automatically runs the script according to the schedule. This automation improves efficiency, reduces the need for manual administration, and helps ensure that important tasks are completed consistently and on time.
+2. What are the best practices for testing scripts safely before using them in a production Active Directory environment?  Before using PowerShell scripts in a production Active Directory environment, administrators should first test them in a lab environment that closely resembles the production network. This allows any errors or unexpected behavior to be identified without affecting real users, computers, or organizational units. Testing should be performed using sample accounts and test data whenever possible. Administrators should also carefully review the script code and verify that each command performs the intended action. Additional best practices include using PowerShell parameters such as **-WhatIf** and **-Confirm** to preview changes before they are made. Scripts should be tested on a small number of objects before being applied to the entire directory, and backups should be created in case a rollback is needed. Having another administrator review the script can help identify mistakes that may have been overlooked. By thoroughly testing, documenting expected results, and validating script performance before deployment, administrators can reduce the risk of accidental changes, security issues, and service disruptions in the production Active Directory environment.
