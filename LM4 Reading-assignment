@@ -1,1 +1,27 @@
+## Why is creating user accounts through PowerShell useful in a large organization?
 
+Creating user accounts through PowerShell is useful in a large organization because it allows administrators to create and manage many accounts quickly, consistently, and with fewer errors. Instead of manually entering information for each employee through a graphical interface, administrators can automate the process using scripts and structured data. This is especially valuable when onboarding large numbers of users or performing recurring account management tasks.
+
+## Why is accurate user information important in Active Directory?
+
+Accurate user information is important in Active Directory because it helps organizations maintain security, manage resources efficiently, and ensure users have the correct access to systems and data. When information such as department, email address, phone number, and job title is complete and correct, administrators can make better decisions about permissions, group memberships, and account management. Accurate user information is also important during audits and security reviews because administrators need reliable records to verify account ownership and determine whether users have appropriate access. Keeping Active Directory information current helps organizations improve security, reduce errors, and maintain a well-organized directory environment.
+
+## Why can inconsistent department names create reporting problems?
+
+Inconsistent department names can create reporting problems because the system treats different versions of a department name as separate values. Consistent naming makes it easier to sort users, generate departmental reports, assign permissions, and audit Active Directory accounts. If department names are inconsistent, users may be missed from reports or assigned incorrect resources and permissions. Maintaining consistent department information helps organizations improve accuracy, efficiency, and data quality.
+
+## Why is it important to maintain accurate membership in a security group?
+
+It is important to maintain accurate membership in a security group because security groups are often used to control access to files, folders, applications, printers, and other network resources. If users are added to the wrong group, they may receive access to information they should not see. If they are removed from a group or not added when needed, they may be unable to perform their job responsibilities. Accurate group membership helps maintain security, improve administration, and ensure users have the access they need to perform their jobs.
+
+## Why should service accounts only receive the permissions they need?
+
+Service accounts should only receive the permissions they need because of the principle of least privilege, which is a security practice that limits access to only what is necessary to perform a specific function. If a service account has excessive permissions and becomes compromised, an attacker could gain access to sensitive systems, data, or network resources. Restricting permissions reduces security risks and helps protect the organization from unauthorized access.
+
+## Why should departed employees' accounts be disabled promptly?
+
+It is important to disable departed employees' accounts promptly because former employees no longer need access to the organization's systems, applications, or data. If their accounts remain active, they could be used to gain unauthorized access, either by the former employee or by someone who obtains their credentials. Promptly disabling accounts helps protect sensitive information, maintain security, and ensure only authorized users can access organizational resources.
+
+## Why should administrators verify changes after making them?
+
+Administrators should verify changes after making them to ensure that the changes were applied correctly and achieved the intended result. In Active Directory, a simple typo or incorrect setting can lead to problems such as users being assigned the wrong permissions, added to the wrong security group, or having incomplete account information. Verifying changes helps identify errors early, maintain accurate records, and ensure the environment remains secure and reliable.
