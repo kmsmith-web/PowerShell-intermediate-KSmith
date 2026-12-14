@@ -1,1 +1,65 @@
+# LM1
 
+# **Section A: Key Ideas**
+
+1. What is the difference between a PowerShell command, a script, and a function? 
+
+A PowerShell command, script, and function are all used to perform tasks, but they serve different purposes. A command is a single instruction that performs one task, such as displaying the date. A script is a file that contains multiple commands to automate a process. A function is a reusable block of code that acts like a custom command and can be used multiple times without rewriting it. In simple terms, a command performs one action, a script automates several actions, and a function creates a reusable task that can be called whenever needed.
+
+2. Why are functions useful for systems administrators?
+
+Functions are useful for systems administrators because they allow them to automate repetitive tasks and reuse code efficiently. Instead of writing the same commands over and over, a system administrator can create a function once and run it whenever needed. Functions help save time, reduce errors, and make scripts easier to manage and update. For example, a systems administrator could create a function called Get-SystemInfo to quickly display computer details on multiple devices without rewriting the code each time. This makes daily system management tasks faster, more consistent, and more efficient.
+
+3. How do parameters make a PowerShell tool more flexible and reusable?
+
+Parameters make a PowerShell tool more flexible and reusable because they allow users to provide different input values without changing the code. Instead of creating a separate function for every situation, a single function can accept parameters and perform the same task with different information. For example, a function like Get-SystemInfo could use a parameter to specify a computer name, allowing a systems administrator to gather information from different computers by simply changing the input. This saves time, reduces duplicate code, and makes scripts more efficient and adaptable to different tasks.
+
+4. Why should PowerShell tools return objects instead of formatted text?
+
+PowerShell tools should return objects instead of formatted text because objects keep the data organized and allow it to be used by other commands. When a tool returns objects, users can sort, filter, export, or manipulate the data as needed. Formatted text is designed for display and is difficult for PowerShell to process further. For example, an object containing a computer's name and operating system can be easily filtered or exported to a CSV file, while plain text would require additional work to extract the information. Returning objects makes PowerShell tools more flexible, powerful, and useful for automation.
+
+5. What role does documentation play in maintaining administrative scripts?
+
+Documentation plays an important role in maintaining administrative scripts because it helps users understand how the script works, what it is designed to do, and how to use or modify it correctly. Good documentation includes descriptions of the script's purpose, parameters, requirements, and expected output. It makes troubleshooting easier, reduces errors, and allows other administrators to maintain the script if the original author is unavailable. Proper documentation also saves time when updates are needed and ensures that scripts remain useful and effective over the long term.
+
+# **Section B: Most Important Takeaway**
+
+Choose one concept from the reading that you think will be most useful in this course.
+
+Explain:
+
+- What the concept is
+- Why you selected it
+- How it can help automate administrative tasks
+
+The concept from this reading that I think will be most useful in this course is PowerShell commands. A PowerShell command is a single instruction that tells the computer to perform a specific task, such as displaying the current date, viewing system information, or managing files. I selected this concept because commands are the foundation of PowerShell and are the building blocks for creating scripts and functions. Understanding commands is essential before moving on to more advanced topics. PowerShell commands can help automate administrative tasks by allowing system administrators to quickly perform routine actions without completing them manually. For example, commands can be used to check system status, manage user accounts, or gather computer information, which saves time, improves efficiency, and reduces the chance of errors.
+
+# **Section C: Applying the Reading**
+
+Imagine you are a systems administrator who regularly needs to collect information from multiple computers.
+
+Answer the following:
+
+1. What information would you want your PowerShell tool to collect?
+
+If I were a systems administrator who regularly needed to collect information from multiple computers, I would create a PowerShell tool that gathers information such as the computer name, operating system, IP address, available disk space, and system uptime. This information would help monitor the health and status of computers across the network.
+
+2. What input parameters would the tool require?
+
+The tool would require input parameters such as the computer name or a list of computer names so it knows which systems to check. Creating a reusable function would be better than running individual commands each time because it saves time, reduces repetitive work, and ensures the same information is collected consistently from every computer.
+
+3. How would creating a reusable function be better than running individual commands each time?
+
+A reusable function can be run whenever needed with different computer names, making system administration more efficient and less prone to errors.
+
+# **Section D: Questions**
+
+List two questions you still have after reading.
+
+1. What additional features make an advanced function different from a regular function?
+
+An advanced function is different from a regular function because it includes additional features that make it work more like a built-in PowerShell cmdlet. Advanced functions can use parameter validation, support common parameters such as -Verbose and -WhatIf, provide detailed help documentation, and handle pipeline input. These features make advanced functions more powerful, flexible, and easier to use in larger administrative environments. For example, an advanced function can validate that a computer name is entered correctly before running, provide extra information when troubleshooting, and process data from other commands automatically. As a result, advanced functions are better suited for professional system administration and automation tasks than regular functions.
+
+2. What documentation standards are commonly used in enterprise environments?
+
+Documentation standards commonly used in enterprise environments include **comment-based help**, **header comments**, and **clear code documentation practices**. Comment-based help in PowerShell provides information about a script's purpose, parameters, examples, and usage instructions directly within the code. Header comments typically include the script name, author, creation date, version number, and a brief description of what the script does. Enterprise environments also follow standards such as using meaningful function and variable names, documenting changes with version history, and including notes about requirements or dependencies. These documentation practices make scripts easier to understand, maintain, troubleshoot, and share among multiple administrators, ensuring consistency and reducing errors over time.
