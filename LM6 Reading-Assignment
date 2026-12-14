@@ -1,1 +1,46 @@
+## Section A: Key Ideas
 
+### 1. What is WMI or CIM used for?
+
+WMI (Windows Management Instrumentation) and CIM (Common Information Model) are technologies that allow administrators to gather information about computers and manage system resources. They provide access to details 
+about hardware, software, operating systems, services, and other configuration settings on local or remote computers.
+
+### 2. What types of system information can PowerShell retrieve using WMI/CIM?
+
+PowerShell can retrieve many types of system information through WMI/CIM, including computer names, operating system versions, processor details, memory usage, disk information, installed software, network configuration, 
+running services, and hardware specifications. This information helps administrators monitor and manage systems more effectively.
+
+### 3. Why is it useful for administrators to collect system information?
+
+Collecting system information helps administrators monitor the health of devices, troubleshoot problems, verify configurations, and maintain accurate inventories. Having access to this information allows administrators 
+to quickly identify issues, plan upgrades, and ensure computers meet organizational requirements.
+
+### 4. How does PowerShell make system administration easier?
+
+PowerShell makes system administration easier by allowing administrators to automate repetitive tasks, manage multiple computers at once, and collect information quickly. Instead of manually checking each system, 
+administrators can use PowerShell commands and scripts to gather data, generate reports, and perform administrative tasks more efficiently.
+
+### 5. What is one example of a task that could be automated using WMI/CIM?
+
+One example of a task that could be automated using WMI/CIM is generating a computer inventory report. A PowerShell script can collect information such as operating system version, processor type, memory size, and 
+disk capacity from multiple computers and automatically create a report for administrators to review.
+
+## Section B: Most Important Takeaway
+
+### Concept Chosen: Using WMI/CIM to Collect System Information
+
+The concept I think will be most useful in this course is using WMI/CIM to collect system information. WMI and CIM provide a way for administrators to access detailed information about computers and their operating 
+systems through PowerShell.
+
+I selected this concept because collecting system information is an important part of managing and troubleshooting computers. Administrators need accurate information about hardware and software configurations to 
+identify problems, monitor systems, and make informed decisions.
+
+I think this concept will help a systems administrator by making it easier to gather information from one or many computers without having to inspect each device manually. Using WMI/CIM with PowerShell can save
+time, improve accuracy, and help administrators manage large environments more efficiently.
+
+## Section C: Questions
+
+1. What are the main advantages of using CIM commands instead of older WMI commands in PowerShell? The main advantages of using CIM (Common Information Model) commands instead of older WMI 
+(Windows Management Instrumentation) commands in PowerShell are improved performance, better security, and greater compatibility with modern Windows management technologies. CIM cmdlets, such as **Get-CimInstance**, 
+use the WS-Management (WS-Man) protocol by default, which is more firewall-friendly and easier to use across remote systems than the DCOM protocol used by traditional WMI cmdlets. This makes CIM cmdlets a better choice for managing computers across a network.
+2. How can WMI/CIM be used to collect information from remote computers securely? WMI (Windows Management Instrumentation) and CIM (Common Information Model) can be used to securely collect information from remote computers by connecting to those systems and retrieving management data such as hardware details, operating system information, services, processes, and event logs. Modern PowerShell administrators typically use CIM cmdlets, such as **Get-CimInstance**, because they communicate through the WS-Management (WS-Man) protocol, which is more secure and firewall-friendly than the older DCOM protocol used by traditional WMI commands. Administrators can authenticate with appropriate credentials and establish encrypted communication between systems, helping protect sensitive data during transmission. To collect information securely, organizations should enforce strong authentication methods, limit access to authorized users, and follow the principle of least privilege. Administrators should also use secure network connections, keep systems updated, and enable PowerShell remoting only where necessary. For example, a command such as **Get-CimInstance -ClassName Win32_OperatingSystem -ComputerName Server01** can retrieve operating system information from a remote computer while using secure management protocols. By combining CIM cmdlets with proper security practices, administrators can efficiently gather remote system information while maintaining the security and integrity of their network environment
