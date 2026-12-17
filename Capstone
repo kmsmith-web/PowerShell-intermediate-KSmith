@@ -1,1 +1,459 @@
+# PowerShell Systems Administration Toolkit
+# Created by Kimberly Smith
+# PowerShell Intermediate Capstone Project
+# Import Toolkit Configuration
 
+$ConfigPath = Join-Path $PSScriptRoot "toolkit-config.json"
+
+if (-not (Test-Path $ConfigPath)) {
+    Write-Host "ERROR: Configuration file not found." -ForegroundColor Red
+    return
+}
+
+try {
+    $Config = Get-Content $ConfigPath -Raw -ErrorAction Stop |
+        ConvertFrom-Json -ErrorAction Stop
+
+    Write-Host "Configuration loaded successfully!" -ForegroundColor Green
+    Write-Host "Organization: $($Config.Organization)"
+    Write-Host "Domain: $($Config.EmailDomain)"
+    Read-Host "Press Enter to continue to the menu"
+}
+catch {
+    Write-Host "ERROR: Could not load configuration: $_" -ForegroundColor Red
+    return
+}
+# Validate New Employee Records
+
+function Test-NewEmployees {
+
+    $ADCredential = Get-Credential -UserName "student@nwtc.local" -Message "Enter Active Directory credentials"
+
+ # Securely request an initial employee password
+    $InitialPassword = Read-Host "Enter initial password for new employees" -AsSecureString
+
+    $CsvPath = Join-Path $PSScriptRoot "Input\new-employees.csv"
+
+    if (-not (Test-Path $CsvPath)) {
+        Write-Host "Employee CSV file not found!" -ForegroundColor Red
+        return
+    }
+
+    $Employees = Import-Csv $CsvPath
+    $SeenEmployees = @{}
+
+    foreach ($Employee in $Employees) {
+
+        $FirstName = $Employee.FirstName.Trim()
+        $LastName = $Employee.LastName.Trim()
+        $Department = $Employee.Department.Trim()
+
+        if ([string]::IsNullOrWhiteSpace($FirstName) -or
+            [string]::IsNullOrWhiteSpace($LastName) -or
+            [string]::IsNullOrWhiteSpace($Department)) {
+
+            Write-Host "Missing required information: $FirstName $LastName" -ForegroundColor Red
+            continue
+        }
+
+        $EmployeeKey = "$FirstName|$LastName".ToLowerInvariant()
+
+        if ($SeenEmployees.ContainsKey($EmployeeKey)) {
+            Write-Host "Duplicate employee: $FirstName $LastName" -ForegroundColor Yellow
+            continue
+        }
+
+        $SeenEmployees[$EmployeeKey] = $true
+
+        $ValidDepartment = $Config.Departments |
+            Where-Object { $_.Name -eq $Department }
+
+        if (-not $ValidDepartment) {
+            Write-Host "Invalid department: $Department for $FirstName $LastName" -ForegroundColor Red
+            continue
+        }
+
+        $Username = ($FirstName.Substring(0,1) + $LastName).ToLowerInvariant()
+
+        $EmailAddress = "$Username@$($Config.EmailDomain)"
+
+Write-Host "Valid employee: $FirstName $LastName ($Department)" -ForegroundColor Green
+
+Write-Host "Generated username: $Username" -ForegroundColor Cyan
+
+Write-Host "Generated email: $EmailAddress" -ForegroundColor Cyan
+
+# Check whether the username already exists in Active Directory
+
+try {
+    $ExistingUser = Get-ADUser -Identity $Username `
+        -Server "DC01.nwtc.local" `
+        -Credential $ADCredential `
+        -ErrorAction Stop
+
+    Write-Host "Account already exists: $Username" -ForegroundColor Yellow
+}
+catch [Microsoft.ActiveDirectory.Management.ADIdentityNotFoundException] {
+    Write-Host "Username available: $Username" -ForegroundColor Green
+    # Find the employee's department settings
+$DepartmentInfo = $Config.Departments |
+    Where-Object { $_.Name -eq $Department }
+
+if ($DepartmentInfo) {
+
+    Write-Host "----------------------------------------"
+    Write-Host "ACCOUNT CREATION PREVIEW" -ForegroundColor Cyan
+    Write-Host "Employee: $FirstName $LastName"
+    Write-Host "Username: $Username"
+    Write-Host "Department: $Department"
+    Write-Host "Organizational Unit: $($DepartmentInfo.OU)"
+    Write-Host "Security Group: $($DepartmentInfo.Group)"
+    Write-Host "Status: Preview only - no account created" -ForegroundColor Yellow
+    # Test Active Directory account creation without making changes
+
+New-ADUser `
+    -Name "$FirstName $LastName" `
+    -GivenName $FirstName `
+    -Surname $LastName `
+    -SamAccountName $Username `
+    -UserPrincipalName "$Username@$($Config.EmailDomain)" `
+    -EmailAddress $EmailAddress `
+    -Department $Department `
+    -Title $Employee.Title `
+    -Path $DepartmentInfo.OU `
+    -AccountPassword $InitialPassword `
+        -Enabled $true `
+    -ChangePasswordAtLogon $true `
+    -Server "DC01.nwtc.local" `
+    -Credential $ADCredential `
+    -WhatIf
+    Write-Host "----------------------------------------"
+
+}
+}
+catch {
+    Write-Host "Unable to check username ${Username}: $_" -ForegroundColor Red
+}
+    }
+}
+# ==================================================
+# TASK: UPDATE EXISTING EMPLOYEES
+# ==================================================
+
+function Update-Employees {
+
+    Write-Host "Employee Update Process" -ForegroundColor Cyan
+
+    $CsvPath = Join-Path $PSScriptRoot "Input\employee-updates.csv"
+
+    if (-not (Test-Path $CsvPath)) {
+        Write-Host "Employee updates CSV not found." -ForegroundColor Red
+        return
+    }
+
+    $ADCredential = Get-Credential -UserName "student@nwtc.local" -Message "Enter AD credentials"
+
+    $Employees = Import-Csv $CsvPath
+
+    foreach ($Employee in $Employees) {
+
+        $Username = $Employee.Username
+
+        if ([string]::IsNullOrWhiteSpace($Username)) {
+            $Username = $Employee.SamAccountName
+        }
+
+        if ([string]::IsNullOrWhiteSpace($Username)) {
+            Write-Host "Skipping row without a username." -ForegroundColor Yellow
+            continue
+        }
+
+        try {
+
+            $User = Get-ADUser -Identity $Username `
+                -Server "DC01.nwtc.local" `
+                -Credential $ADCredential `
+                -ErrorAction Stop
+
+            Write-Host "Employee found: $Username" -ForegroundColor Green
+
+            $Changes = @{}
+
+            if (-not [string]::IsNullOrWhiteSpace($Employee.Department)) {
+                $Changes["Department"] = $Employee.Department
+            }
+
+            if (-not [string]::IsNullOrWhiteSpace($Employee.Title)) {
+                $Changes["Title"] = $Employee.Title
+            }
+
+            if ($Changes.Count -gt 0) {
+
+                Set-ADUser -Identity $User `
+                    @Changes `
+                    -Server "DC01.nwtc.local" `
+                    -Credential $ADCredential `
+                    -WhatIf
+
+                Write-Host "Update preview completed: $Username" -ForegroundColor Green
+
+            }
+            else {
+                Write-Host "No supported changes found for $Username" -ForegroundColor Yellow
+            }
+
+        }
+        catch {
+            Write-Host "Unable to update ${Username}: $_" -ForegroundColor Red
+        }
+    }
+}
+
+
+# ==================================================
+# TASK: OFFBOARD EMPLOYEE
+# ==================================================
+
+function Remove-EmployeeAccess {
+
+    Write-Host "Employee Offboarding" -ForegroundColor Cyan
+
+    $Username = Read-Host "Enter employee username to offboard"
+
+    if ([string]::IsNullOrWhiteSpace($Username)) {
+        Write-Host "Username cannot be empty." -ForegroundColor Red
+        return
+    }
+
+    $ADCredential = Get-Credential -UserName "student@nwtc.local" -Message "Enter AD credentials"
+
+    try {
+
+        $User = Get-ADUser -Identity $Username `
+            -Server "DC01.nwtc.local" `
+            -Credential $ADCredential `
+            -ErrorAction Stop
+
+        Write-Host "Employee found: $($User.Name)" -ForegroundColor Green
+
+        Write-Host "Preview: Disabling employee account." -ForegroundColor Yellow
+
+        Disable-ADAccount -Identity $User `
+            -Server "DC01.nwtc.local" `
+            -Credential $ADCredential `
+            -WhatIf
+
+        Write-Host "Offboarding preview completed." -ForegroundColor Green
+
+    }
+    catch {
+        Write-Host "Offboarding error: $_" -ForegroundColor Red
+    }
+}
+
+
+# ==================================================
+# TASK: ACTIVE DIRECTORY AUDIT
+# ==================================================
+
+function Get-ADAudit {
+
+    Write-Host "Generating Active Directory Audit..." -ForegroundColor Cyan
+
+    $ADCredential = Get-Credential -UserName "student@nwtc.local" -Message "Enter AD credentials"
+
+    $ReportPath = Join-Path $PSScriptRoot "Reports\AD-Audit.csv"
+
+    try {
+
+        Get-ADUser -Filter * `
+            -Server "DC01.nwtc.local" `
+            -Credential $ADCredential `
+            -Properties Department, Title, EmailAddress, Enabled `
+            -ErrorAction Stop |
+        Select-Object Name, SamAccountName, Department, Title, EmailAddress, Enabled |
+        Export-Csv -Path $ReportPath -NoTypeInformation
+
+        Write-Host "AD Audit completed successfully!" -ForegroundColor Green
+        Write-Host "Report saved to: $ReportPath"
+
+    }
+    catch {
+        Write-Host "AD Audit failed: $_" -ForegroundColor Red
+    }
+}
+
+
+# ==================================================
+# TASK: DISK USAGE REPORT
+# ==================================================
+
+function Get-DiskReport {
+
+    Write-Host "Generating Disk Usage Report..." -ForegroundColor Cyan
+
+    $ReportPath = Join-Path $PSScriptRoot "Reports\disk-report.csv"
+
+    try {
+
+        Get-CimInstance Win32_LogicalDisk -Filter "DriveType=3" |
+        Select-Object DeviceID,
+            VolumeName,
+            @{Name="TotalGB";Expression={[math]::Round($_.Size / 1GB,2)}},
+            @{Name="FreeGB";Expression={[math]::Round($_.FreeSpace / 1GB,2)}},
+            @{Name="UsedPercent";Expression={
+                if ($_.Size -gt 0) {
+                    [math]::Round((($_.Size - $_.FreeSpace) / $_.Size) * 100,2)
+                }
+                else { 0 }
+            }} |
+        Export-Csv -Path $ReportPath -NoTypeInformation
+
+        Write-Host "Disk Usage Report completed!" -ForegroundColor Green
+        Write-Host "Report saved to: $ReportPath"
+
+    }
+    catch {
+        Write-Host "Disk report failed: $_" -ForegroundColor Red
+    }
+}
+
+
+# ==================================================
+# TASK: WINDOWS HEALTH AUDIT
+# ==================================================
+
+function Get-WindowsHealth {
+
+    Write-Host "Performing Windows Health Audit..." -ForegroundColor Cyan
+
+    $ReportPath = Join-Path $PSScriptRoot "Reports\windows-health-check.txt"
+
+    try {
+
+        $Computer = Get-CimInstance Win32_ComputerSystem
+        $OS = Get-CimInstance Win32_OperatingSystem
+
+        $Report = @()
+
+        $Report += "WINDOWS HEALTH AUDIT"
+        $Report += "=============================="
+        $Report += "Computer: $($Computer.Name)"
+        $Report += "Operating System: $($OS.Caption)"
+        $Report += "Last Boot Time: $($OS.LastBootUpTime)"
+        $Report += "Total Memory GB: $([math]::Round($Computer.TotalPhysicalMemory / 1GB,2))"
+        $Report += ""
+        $Report += "RUNNING SERVICES"
+        $Report += "=============================="
+
+        $Services = Get-Service |
+            Where-Object { $_.Status -eq "Running" } |
+            Select-Object -ExpandProperty DisplayName
+
+        $Report += $Services
+
+        $Report += ""
+        $Report += "RECENT SYSTEM ERRORS"
+        $Report += "=============================="
+
+        $Errors = @(Get-WinEvent -FilterHashtable @{
+            LogName = "System"
+            Level = 2
+            StartTime = (Get-Date).AddDays(-7)
+        } -MaxEvents 10 -ErrorAction SilentlyContinue)
+
+        if ($Errors.Count -gt 0) {
+            $Report += $Errors | ForEach-Object {
+                "$($_.TimeCreated) | Event ID $($_.Id) | $($_.ProviderName)"
+            }
+        }
+        else {
+            $Report += "No system errors returned."
+        }
+
+        $Report | Out-File -FilePath $ReportPath -Encoding UTF8
+
+        Write-Host "Windows Health Audit completed!" -ForegroundColor Green
+        Write-Host "Report saved to: $ReportPath"
+
+    }
+    catch {
+        Write-Host "Windows Health Audit failed: $_" -ForegroundColor Red
+    }
+}
+
+function Show-Menu {
+
+    Clear-Host
+
+    Write-Host "========================================"
+    Write-Host "     SYSTEMS ADMINISTRATION TOOLKIT"
+    Write-Host "========================================"
+    Write-Host "Administrator: $env:USERNAME"
+Write-Host "Date: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss')"
+    Write-Host ""
+    Write-Host "1. Onboard New Employees"
+    Write-Host "2. Update Existing Employees"
+    Write-Host "3. Offboard an Employee"
+    Write-Host "4. Generate Active Directory Audit"
+    Write-Host "5. Generate Disk Usage Report"
+    Write-Host "6. Perform Windows Health Audit"
+    Write-Host "0. Exit Toolkit"
+    Write-Host ""
+    Write-Host "========================================"
+
+}
+
+do {
+
+    Show-Menu
+
+    $choice = Read-Host "Enter your choice"
+
+    switch ($choice) {
+
+        "1" {
+            Write-Host "Employee onboarding selected."
+            Test-NewEmployees
+        }
+
+                "2" {
+            Write-Host "Employee updates selected."
+            Update-Employees
+        }
+
+        "3" {
+            Write-Host "Employee offboarding selected."
+            Remove-EmployeeAccess
+        }
+
+        "4" {
+            Write-Host "Active Directory audit selected."
+            Get-ADAudit
+        }
+
+        "5" {
+            Write-Host "Disk usage report selected."
+            Get-DiskReport
+        }
+
+        "6" {
+            Write-Host "Windows health audit selected."
+            Get-WindowsHealth
+        }
+
+        "0" {
+            Write-Host "Exiting toolkit. Goodbye!"
+        }
+
+        default {
+            Write-Host "Invalid choice. Please try again."
+        }
+
+    }
+
+    if ($choice -ne "0") {
+        Read-Host "Press Enter to continue"
+    }
+
+} while ($choice -ne "0")
